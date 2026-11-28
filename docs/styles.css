@@ -501,6 +501,36 @@ h3 {
   color: var(--forest-ink);
 }
 
+/* Blueprint Cookbook Grid (reuses existing step-title & step-copy styles!) */
+.blueprint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.blueprint-card {
+  background: var(--linen-card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.blueprint-card details.drawer {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.blueprint-card details.drawer pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copy-btn {
+  margin-top: 10px;
+}
+
 /* Asymmetric Editorial Ledger on Overview */
 .ledger {
   border-top: 1px solid var(--rule);
@@ -786,7 +816,8 @@ tr.winner td {
   .proof-strip,
   .instrument,
   .pricing-grid,
-  .arch-flow {
+  .arch-flow,
+  .blueprint-grid {
     grid-template-columns: 1fr;
     gap: 24px;
   }

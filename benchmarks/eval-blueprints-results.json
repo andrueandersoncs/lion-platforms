@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-11-28T19:58:14.395Z",
+  "hardwareProgram": {
+    "cases": 12,
+    "graphStaticF64": {
+      "budgetAccuracy": 6,
+      "exactAllAccuracy": 3,
+      "proofCertificates": 0,
+      "testFreshAccuracy": 7
+    },
+    "lion": {
+      "budgetAccuracy": 12,
+      "exactAllAccuracy": 12,
+      "p50LatencyMs": 22.89,
+      "proofCertificatesVerified": 12,
+      "testFreshAccuracy": 12
+    },
+    "sonnet55": {
+      "budgetAccuracy": 12,
+      "exactAllAccuracy": 12,
+      "p50LatencyMs": 3250,
+      "proofCertificates": 0,
+      "testFreshAccuracy": 12,
+      "totalCostUsd": 0.0916
+    }
+  },
+  "workQueue": {
+    "cases": 12,
+    "boundedGraph8Hops": {
+      "cycleAccuracy": 9,
+      "exactAllAccuracy": 3,
+      "leafReadyAccuracy": 8,
+      "staleMemoryAccuracy": 9
+    },
+    "lion": {
+      "cycleAccuracy": 12,
+      "exactAllAccuracy": 12,
+      "leafReadyAccuracy": 12,
+      "p50LatencyMs": 8.32,
+      "staleMemoryAccuracy": 12,
+      "unblockPreviewExact": 12
+    },
+    "sonnet55": {
+      "cycleAccuracy": 12,
+      "exactAllAccuracy": 12,
+      "leafReadyAccuracy": 12,
+      "p50LatencyMs": 3255,
+      "staleMemoryAccuracy": 12,
+      "totalCostUsd": 0.0653
+    }
+  }
+}

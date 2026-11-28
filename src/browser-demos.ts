@@ -501,7 +501,159 @@ export const demoFabricStaleness = async (opts: {
 };
 
 // =========================================================================
-// 4. STANDALONE CLIENT-SIDE PROOF ENVELOPE VERIFIER
+// 4. HARDWARE PROGRAM LIVE DEMO (TOLERANCE BOUNDS + SPEC HASH + ED25519)
+// =========================================================================
+export const demoHardwareVerify = async (opts: {
+  readonly batteryKg: number;
+  readonly busKg: number;
+  readonly massLimitKg: number;
+  readonly payloadKg: number;
+  readonly specAtTest: string;
+  readonly specCurrent: string;
+  readonly toleranceKg: number;
+}) => {
+  const t0 = performance.now();
+  const db = newDb();
+  const tol = opts.toleranceKg;
+  const qBounds = [
+    "proof/bounds",
+    ["number/add", "?bus", ["number/add", "?payload", "?battery"]],
+    [
+      "and",
+      ["schema/fits?", "?bus", "value/number?"],
+      ["schema/fits?", "?payload", "value/number?"],
+      ["schema/fits?", "?battery", "value/number?"],
+      ["number/greaterThanOrEqualTo", "?bus", Math.round((opts.busKg - tol) * 10)],
+      ["number/lessThanOrEqualTo", "?bus", Math.round((opts.busKg + tol) * 10)],
+      ["number/greaterThanOrEqualTo", "?payload", Math.round((opts.payloadKg - tol) * 10)],
+      ["number/lessThanOrEqualTo", "?payload", Math.round((opts.payloadKg + tol) * 10)],
+      ["number/greaterThanOrEqualTo", "?battery", Math.round((opts.batteryKg - tol) * 10)],
+      ["number/lessThanOrEqualTo", "?battery", Math.round((opts.batteryKg + tol) * 10)],
+    ],
+  ];
+  const rawBounds = (await runLion(qBounds, db)) as { max: number; min: number };
+  const staleTests = (await runLion(
+    [
+      "begin",
+      ["relation", "spec", ["id", "hash"], { key: ["id"] }],
+      ["relation", "test_run", ["id", "spec_id", "tested_hash", "outcome"], { key: ["id"] }],
+      ["relation", "stale_test", ["id"]],
+      [
+        "rule",
+        ["stale_test", "?tid"],
+        ["test_run", "?tid", "?sid", "?old", "pass"],
+        ["spec", "?sid", "?cur"],
+        ["not", ["value/equals?", "?old", "?cur"]],
+      ],
+      ["define", "h_old", ["string/sha256", opts.specAtTest]],
+      ["define", "h_cur", ["string/sha256", opts.specCurrent]],
+      ["fact", ["spec", "thermal_spec", "h_cur"], ["test_run", "thermal_vib_01", "thermal_spec", "h_old", "pass"]],
+      ["find", "?tid", ["stale_test", "?tid"]],
+    ],
+    db
+  )) as string[];
+
+  const nominalKg = Math.round((opts.busKg + opts.payloadKg + opts.batteryKg) * 10) / 10;
+  const minKg = Number(encodeWire(rawBounds.min)) / 10;
+  const maxKg = Number(encodeWire(rawBounds.max)) / 10;
+  const nominalOk = nominalKg <= opts.massLimitKg;
+  const envelopeOk = maxKg <= opts.massLimitKg;
+  const testFresh = staleTests.length === 0;
+  const kp = await getDemoKeyPair();
+  const envelope = await Effect.runPromise(
+    createProofEnvelope({
+      database: db,
+      issuer: "lion-hardware-demo",
+      keyPair: kp,
+      proof: rawBounds,
+      query: qBounds,
+      result: { envelopeOk, maxKg, minKg, nominalKg, testFresh },
+    })
+  );
+  const ver = await Effect.runPromise(verifyProofEnvelope(envelope, kp.publicKeyJwk));
+  const latencyMs = Math.round((performance.now() - t0) * 100) / 100;
+  return {
+    bounds: encodeWire(rawBounds),
+    envelope,
+    envelopeOk,
+    latencyMs,
+    maxKg,
+    minKg,
+    nominalKg,
+    nominalOk,
+    staleTests,
+    testFresh,
+    verified: ver.valid && ver.proofValid === true,
+  };
+};
+
+// =========================================================================
+// 5. DEEP AGENT WORK QUEUE LIVE DEMO (UNLIMITED DEPTH + CYCLES + ASSUMING)
+// =========================================================================
+export const demoWorkQueueVerify = async (opts: {
+  readonly depth: number;
+  readonly injectCycle: boolean;
+  readonly rootBlocked: boolean;
+}) => {
+  const t0 = performance.now();
+  const db = newDb();
+  const facts: unknown[] = [];
+  for (let i = 0; i <= opts.depth; i++) {
+    facts.push(["issue", `task_${i}`, "open"]);
+    if (i > 0) facts.push(["child_of", `task_${i}`, `task_${i - 1}`]);
+  }
+  if (opts.rootBlocked) {
+    facts.push(["issue", "sec_review", "open"]);
+    facts.push(["blocked_by", "task_0", "sec_review"]);
+  }
+  if (opts.injectCycle) {
+    facts.push(["issue", "api_schema", "open"], ["issue", "sdk_gen", "open"]);
+    facts.push(
+      ["blocked_by", `task_${opts.depth}`, "api_schema"],
+      ["blocked_by", "api_schema", "sdk_gen"],
+      ["blocked_by", "sdk_gen", `task_${opts.depth}`]
+    );
+  }
+  const res = (await runLion(
+    [
+      "begin",
+      ["relation", "issue", ["id", "status"], { key: ["id"] }],
+      ["relation", "child_of", ["child", "parent"]],
+      ["relation", "blocked_by", ["issue", "blocker"]],
+      ["relation", "open_ancestor", ["issue", "anc"]],
+      ["relation", "blocked", ["issue"]],
+      ["relation", "ready", ["issue"]],
+      ["rule", ["open_ancestor", "?i", "?a"], ["child_of", "?i", "?a"], ["issue", "?a", "open"]],
+      ["rule", ["open_ancestor", "?i", "?a"], ["child_of", "?i", "?p"], ["issue", "?p", "open"], ["open_ancestor", "?p", "?a"]],
+      ["rule", ["blocked", "?i"], ["blocked_by", "?i", "?b"], ["issue", "?b", "open"]],
+      ["rule", ["blocked", "?i"], ["open_ancestor", "?i", "?a"], ["blocked_by", "?a", "?b"], ["issue", "?b", "open"]],
+      ["rule", ["ready", "?i"], ["issue", "?i", "open"], ["not", ["blocked", "?i"]]],
+      ["fact", ...facts],
+      {
+        cycles: ["find", "?cyc", ["graph/cycles", "blocked_by", "?_", "?cyc"]],
+        leafReady: ["find", true, ["ready", `task_${opts.depth}`]],
+        unblockedIfSecClosed: opts.rootBlocked
+          ? ["assuming", ["fact", ["issue", "sec_review", "closed"]], ["find", "?i", ["ready", "?i"]]]
+          : [],
+      },
+    ],
+    db
+  )) as { cycles: string[][]; leafReady: unknown[]; unblockedIfSecClosed: string[] };
+
+  const latencyMs = Math.round((performance.now() - t0) * 100) / 100;
+  return {
+    bounded8HopWouldMiss: opts.rootBlocked && opts.depth > 8,
+    cycles: res.cycles,
+    depth: opts.depth,
+    latencyMs,
+    leafId: `task_${opts.depth}`,
+    leafReady: res.leafReady.length > 0,
+    unblockedCountIfSecClosed: res.unblockedIfSecClosed.length,
+  };
+};
+
+// =========================================================================
+// 6. STANDALONE CLIENT-SIDE PROOF ENVELOPE VERIFIER
 // =========================================================================
 export const demoVerifyEnvelopeJson = async (
   rawJson: string
@@ -519,7 +671,9 @@ declare global {
       demoGateDomainEvaluate: typeof demoGateDomainEvaluate;
       demoGateEvaluate: typeof demoGateEvaluate;
       demoGateProve: typeof demoGateProve;
+      demoHardwareVerify: typeof demoHardwareVerify;
       demoVerifyEnvelopeJson: typeof demoVerifyEnvelopeJson;
+      demoWorkQueueVerify: typeof demoWorkQueueVerify;
     };
   }
 }
@@ -532,6 +686,8 @@ if (typeof window !== "undefined") {
     demoGateDomainEvaluate,
     demoGateEvaluate,
     demoGateProve,
+    demoHardwareVerify,
     demoVerifyEnvelopeJson,
+    demoWorkQueueVerify,
   };
 }
