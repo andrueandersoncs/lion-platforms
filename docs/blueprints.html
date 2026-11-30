@@ -74,13 +74,14 @@
 
       <section id="gallery" class="band">
         <div class="wrap">
-          <h2>Six starter blueprints. Load in two minutes.</h2>
+          <h2>Ten starter blueprints. Load in two minutes.</h2>
           <p class="lead">
-            Pick a category to inspect what each blueprint models and copy its Claude Code or Cursor setup prompt.
+            Pick a category to inspect runnable blueprints or launch all 14 interactive apps on lionlang.dev.
           </p>
 
           <div class="tabs-light" role="tablist" aria-label="Blueprint categories">
             <button class="tab-btn" role="tab" aria-selected="true" data-bp="eng">Engineering &amp; Hardware</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-bp="proofs">SMT, SAT &amp; Optimization</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-bp="research">Research &amp; Investing</button>
             <button class="tab-btn" role="tab" aria-selected="false" data-bp="ops">Security &amp; Operations</button>
           </div>
@@ -125,6 +126,50 @@
                   <div class="actions copy-btn">
                     <button class="btn" type="button" data-copy="prompt-wq">Copy prompt</button>
                     <a class="text-link" href="https://github.com/andrueandersoncs/lion-blueprints/tree/main/blueprints/deep-work-queue">View code on GitHub →</a>
+                  </div>
+                </details>
+              </article>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-bp-panel="proofs" hidden>
+            <div class="blueprint-grid">
+              <article class="blueprint-card">
+                <div class="step-title">Promo &amp; Cloud Cost Optimizer (SMT + MILP)</div>
+                <p class="step-copy">
+                  Catches stackable discount loopholes across all prices via DPLL(T) SMT,
+                  then proves the exact optimal discount cap (30%) and cheapest SLA cloud
+                  fleet ($3,780/mo) with kernel-checked duality proofs.
+                </p>
+                <details class="drawer">
+                  <summary>Copy Claude Code / Cursor setup prompt</summary>
+                  <pre id="prompt-smt">Clone https://github.com/andrueandersoncs/lion-blueprints and run:
+bun run demo:promo-smt
+bun run demo:cloud-cost
+Uses @lionlang/core@0.25.0 proof/smt and proof/optimize with Ed25519 receipts.</pre>
+                  <div class="actions copy-btn">
+                    <button class="btn" type="button" data-copy="prompt-smt">Copy prompt</button>
+                    <a class="text-link" href="https://github.com/andrueandersoncs/lion-blueprints/tree/main/blueprints/promo-margin-smt">View code on GitHub →</a>
+                  </div>
+                </details>
+              </article>
+
+              <article class="blueprint-card">
+                <div class="step-title">Compliance SAT &amp; Treasury Conservation</div>
+                <p class="step-copy">
+                  Proves multi-jurisdiction GDPR/HIPAA/AI Act Catch-22 deadlocks via CDCL
+                  SAT RUP proofs, and verifies unbounded double-entry ledger conservation
+                  with k-induction, array frame isolation, and fault-injection BMC.
+                </p>
+                <details class="drawer">
+                  <summary>Copy Claude Code / Cursor setup prompt</summary>
+                  <pre id="prompt-treasury">Clone https://github.com/andrueandersoncs/lion-blueprints and run:
+bun run demo:compliance-sat
+bun run demo:treasury
+Uses @lionlang/core@0.25.0 proof/sat, proof/invariant, and proof/bmc.</pre>
+                  <div class="actions copy-btn">
+                    <button class="btn" type="button" data-copy="prompt-treasury">Copy prompt</button>
+                    <a class="text-link" href="https://github.com/andrueandersoncs/lion-blueprints/tree/main/blueprints/treasury-conservation">View code on GitHub →</a>
                   </div>
                 </details>
               </article>
@@ -372,8 +417,8 @@
 
     <footer class="footer">
       <div class="wrap footer-inner">
-        <span>Lion Blueprints — powered by MIT @lionlang/core 0.19</span>
-        <a class="text-link" href="benchmarks.html">See full Sonnet 5.5 + Graph benchmarks →</a>
+        <span>Lion Blueprints — powered by MIT @lionlang/core 0.25</span>
+        <a class="text-link" href="https://lionlang.dev/playground.html">Launch all 14 live artifacts on lionlang.dev →</a>
       </div>
     </footer>
 

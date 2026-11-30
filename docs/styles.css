@@ -475,6 +475,7 @@ h3 {
 .tabs-light {
   display: inline-flex;
   flex-wrap: wrap;
+  max-width: 100%;
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
@@ -571,6 +572,8 @@ h3 {
 /* Segmented Tabs inside Chamber */
 .tabs {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 4px;
   padding: 4px;
   border-radius: 10px;

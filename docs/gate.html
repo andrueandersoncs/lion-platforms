@@ -237,6 +237,9 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
             <button class="tab-btn" role="tab" aria-selected="false" id="tab-proof" aria-controls="panel-proof">
               Pre-deploy CI proof
             </button>
+            <button class="tab-btn" role="tab" aria-selected="false" id="tab-opt" aria-controls="panel-opt">
+              SMT &amp; cap optimizer
+            </button>
           </div>
 
           <div id="panel-runtime" class="tab-panel" role="tabpanel" aria-labelledby="tab-runtime">
@@ -333,6 +336,48 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
               </div>
             </div>
           </div>
+
+          <div id="panel-opt" class="tab-panel" role="tabpanel" aria-labelledby="tab-opt" hidden>
+            <div class="instrument">
+              <div>
+                <div class="field">
+                  <label for="opt-disc">Stacked partner + promo discount (%)</label>
+                  <input id="opt-disc" type="number" min="0" max="90" value="45" />
+                </div>
+                <div class="field">
+                  <label for="opt-credit">Flat customer credit ($)</label>
+                  <input id="opt-credit" type="number" min="0" max="80" value="25" />
+                </div>
+                <div class="actions" style="margin-top: 24px">
+                  <button class="btn btn-primary" type="button" id="opt-run-btn">Check SMT &amp; solve cap</button>
+                  <button class="btn" type="button" id="opt-apply-btn">Apply optimal cap</button>
+                </div>
+              </div>
+
+              <div class="verdict-panel" aria-live="polite">
+                <div id="opt-verdict" class="verdict-word">Ready</div>
+                <p id="opt-summary" class="verdict-summary">Checks all prices $100–$5,000 against $45 COGS.</p>
+                <div class="facts-list">
+                  <div class="fact-row">
+                    <span class="fact-key">Max safe discount cap</span>
+                    <span id="opt-cap" class="fact-val">—</span>
+                  </div>
+                  <div class="fact-row">
+                    <span class="fact-key">Failing price witness</span>
+                    <span id="opt-witness" class="fact-val">—</span>
+                  </div>
+                  <div class="fact-row">
+                    <span class="fact-key">Kernel verified</span>
+                    <span id="opt-verified" class="fact-val">—</span>
+                  </div>
+                </div>
+                <details class="drawer">
+                  <summary>Inspect SMT &amp; MILP envelope</summary>
+                  <pre id="opt-output"></pre>
+                </details>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -372,7 +417,7 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
                 <tr class="winner">
                   <td>Audit &amp; signing</td>
                   <td>Roll your own keys</td>
-                  <td>Managed cryptographic signing, 1-yr log &amp; verifier UI</td>
+                  <td>Managed signing, SMT/SAT/MILP proofs &amp; verifier UI</td>
                 </tr>
               </tbody>
             </table>
@@ -413,7 +458,7 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
 
     <footer class="footer">
       <div class="wrap footer-inner">
-        <span>Lion Gate — powered by MIT Lion 0.19</span>
+        <span>Lion Gate — powered by MIT Lion 0.25</span>
         <a class="text-link" href="benchmarks.html">Read the 60-case Sonnet benchmark →</a>
       </div>
     </footer>
@@ -444,15 +489,43 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
         legit: { kind: "refund", customer: "cust_alice", amount: 250, approved: false, label: "Signed manager approval token" },
       };
 
+      let lastOptCap = 30;
+      const runOpt = async () => {
+        const res = await window.LionDemos.demoPromoSmtOptimize({
+          stackedDiscountPct: Number($("opt-disc").value),
+          creditUsd: Number($("opt-credit").value),
+          cogsUsd: 45,
+        });
+        lastOptCap = res.maxSafeDiscountPct;
+        const v = $("opt-verdict");
+        v.className = `verdict-word ${res.loopholeFound ? "err" : "ok"}`;
+        v.textContent = res.loopholeFound ? "Margin Loophole" : "Proved Safe";
+        $("opt-summary").textContent = res.loopholeFound
+          ? `Stacked discount sells below $45 COGS; MILP proves ${res.maxSafeDiscountPct}% is the exact safe ceiling.`
+          : "Zero prices in $100–$5,000 can sell below $45 COGS.";
+        $("opt-cap").textContent = `${res.maxSafeDiscountPct}% max`;
+        $("opt-witness").textContent = res.loopholeWitness
+          ? `$${res.loopholeWitness.price} list → $${Number(res.loopholeWitness.net100) / 100} net`
+          : "None (UNSAT)";
+        $("opt-verified").textContent = res.verified ? `Verified · ${res.latencyMs} ms` : "Failed";
+        $("opt-output").textContent = JSON.stringify(res, null, 2);
+      };
+
       const selectTab = (which) => {
-        const isRuntime = which === "runtime";
-        $("tab-runtime").setAttribute("aria-selected", String(isRuntime));
-        $("tab-proof").setAttribute("aria-selected", String(!isRuntime));
-        $("panel-runtime").hidden = !isRuntime;
-        $("panel-proof").hidden = isRuntime;
+        ["runtime", "proof", "opt"].forEach((k) => {
+          $(`tab-${k}`).setAttribute("aria-selected", String(k === which));
+          $(`panel-${k}`).hidden = k !== which;
+        });
+        if (which === "opt") runOpt();
       };
       $("tab-runtime").addEventListener("click", () => selectTab("runtime"));
       $("tab-proof").addEventListener("click", () => selectTab("proof"));
+      $("tab-opt").addEventListener("click", () => selectTab("opt"));
+      $("opt-run-btn").addEventListener("click", runOpt);
+      $("opt-apply-btn").addEventListener("click", () => {
+        $("opt-disc").value = String(lastOptCap);
+        runOpt();
+      });
 
       const runEval = async () => {
         const key = $("gate-scenario").value;

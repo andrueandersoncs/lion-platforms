@@ -653,7 +653,78 @@ export const demoWorkQueueVerify = async (opts: {
 };
 
 // =========================================================================
-// 6. STANDALONE CLIENT-SIDE PROOF ENVELOPE VERIFIER
+// 6. v0.25 SMT PROMO LOOPHOLE & MILP CAP OPTIMIZER + SAT DEADLOCK PROVER
+// =========================================================================
+export const demoPromoSmtOptimize = async (opts: {
+  readonly cogsUsd: number;
+  readonly creditUsd: number;
+  readonly stackedDiscountPct: number;
+}) => {
+  const t0 = performance.now();
+  const db = newDb();
+  const keepPct = 100 - opts.stackedDiscountPct;
+  const smtRes = (await runLion(
+    [
+      "proof/smt",
+      [
+        "quote",
+        [
+          "and",
+          [">=", "price", 100],
+          ["<=", "price", 5000],
+          ["=", "net100", ["-", ["*", keepPct, "price"], opts.creditUsd * 100]],
+          ["<", "net100", opts.cogsUsd * 100],
+        ],
+      ],
+    ],
+    db
+  )) as { model?: Record<string, unknown>; satisfiable: boolean };
+
+  const optQuery = [
+    "proof/optimize",
+    "max",
+    "?d",
+    [
+      "and",
+      ["schema/fits?", "?d", "value/integer?"],
+      ["number/greaterThanOrEqualTo", "?d", 0],
+      ["number/lessThanOrEqualTo", "?d", 100],
+      [
+        "number/greaterThanOrEqualTo",
+        ["number/subtract", ["number/subtract", 100, "?d"], opts.creditUsd],
+        opts.cogsUsd,
+      ],
+    ],
+  ];
+  const optRes = (await runLion(optQuery, db)) as { optimal: number; status: string };
+  const kp = await getDemoKeyPair();
+  const envelope = await Effect.runPromise(
+    createProofEnvelope({
+      database: db,
+      issuer: "lion-gate-v025-demo",
+      keyPair: kp,
+      proof: optRes,
+      query: optQuery,
+      result: {
+        loopholeFound: smtRes.satisfiable,
+        maxSafeDiscountPct: encodeWire(optRes.optimal),
+      },
+    })
+  );
+  const ver = await Effect.runPromise(verifyProofEnvelope(envelope, kp.publicKeyJwk));
+  const latencyMs = Math.round((performance.now() - t0) * 100) / 100;
+  return {
+    envelope,
+    latencyMs,
+    loopholeFound: smtRes.satisfiable,
+    loopholeWitness: encodeWire(smtRes.model),
+    maxSafeDiscountPct: Number(encodeWire(optRes.optimal)),
+    verified: ver.valid && ver.proofValid === true,
+  };
+};
+
+// =========================================================================
+// 7. STANDALONE CLIENT-SIDE PROOF ENVELOPE VERIFIER
 // =========================================================================
 export const demoVerifyEnvelopeJson = async (
   rawJson: string
@@ -672,6 +743,7 @@ declare global {
       demoGateEvaluate: typeof demoGateEvaluate;
       demoGateProve: typeof demoGateProve;
       demoHardwareVerify: typeof demoHardwareVerify;
+      demoPromoSmtOptimize: typeof demoPromoSmtOptimize;
       demoVerifyEnvelopeJson: typeof demoVerifyEnvelopeJson;
       demoWorkQueueVerify: typeof demoWorkQueueVerify;
     };
@@ -687,6 +759,7 @@ if (typeof window !== "undefined") {
     demoGateEvaluate,
     demoGateProve,
     demoHardwareVerify,
+    demoPromoSmtOptimize,
     demoVerifyEnvelopeJson,
     demoWorkQueueVerify,
   };
