@@ -276,6 +276,72 @@
         </div>
       </section>
 
+      <section id="compare" class="band">
+        <div class="wrap">
+          <h2>How Lion Fabric compares.</h2>
+          <p class="lead">
+            Vector memory stores keep serving stale "ghost code" chunks after edits,
+            agent OS frameworks force an opinionated runtime, and passive graph databases
+            miss deep blockers and deadlocks.
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Pricing</th>
+                  <th>Stale-Fact Invalidation</th>
+                  <th>Multi-Agent Coordination &amp; Deadlocks</th>
+                  <th>Architecture &amp; Token Impact</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="winner">
+                  <td>Lion Fabric</td>
+                  <td>$29 – $149 / mo<br />(MIT core)</td>
+                  <td>Automatic SHA-256 artifact hashing (100% → 0% stale errors) + pre-edit preview</td>
+                  <td>Unlimited-depth recursion, graph/cycles deadlocks, 26.5 ms SSE wakeups</td>
+                  <td>Drop-in MCP + S3/SQLite/DO Prolly sync; −43.5% live Sonnet spend</td>
+                </tr>
+                <tr>
+                  <td>Zep / Graphiti</td>
+                  <td>Free (10k cr) →<br />$125 – $375 / mo</td>
+                  <td>Temporal edge validity timestamps (wall-clock, not SHA-256 file digests)</td>
+                  <td>Timeline queries; no pre-edit blast preview or cycle deadlock prover</td>
+                  <td>Managed cloud or self-host Neo4j / FalkorDB graph cluster</td>
+                </tr>
+                <tr>
+                  <td>Mem0</td>
+                  <td>Free → Custom Cloud<br />(Gateway $99–$499)</td>
+                  <td>Background LLM fact overwrites; legacy vector chunks can linger after edits</td>
+                  <td>Per-user/session recall; no dependency graph or task deadlock checks</td>
+                  <td>Vector + gated Graph API; optimized for user chat preferences</td>
+                </tr>
+                <tr>
+                  <td>Letta (MemGPT)</td>
+                  <td>$20 / mo Pro<br />$20 / seat Teams</td>
+                  <td>Agent must notice staleness and edit its own memory blocks</td>
+                  <td>Single-agent OS model; multi-agent concurrent writes risk races</td>
+                  <td>Full stateful agent runtime (not a passive drop-in MCP layer)</td>
+                </tr>
+                <tr>
+                  <td>Omnigraph</td>
+                  <td>MIT Open Source<br />(self-hosted)</td>
+                  <td>Git-branched graphs, but Memory nodes use unpinned Vector(1536)</td>
+                  <td>Bounded-hop queries (childOf{1,8} misses depth &gt; 8); no cycle prover</td>
+                  <td>4 separate layers (.pg schema, .gq queries, Cedar, app code)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="compare-note">
+            <strong>Honest trade-off:</strong> If you only need conversational preference recall for a single chatbot ("remember this user prefers concise replies"), Mem0 or Letta is simpler. Lion Fabric is built for multi-agent coding, SRE, and operations swarms sharing mutable code, configs, and interdependent tasks.
+          </p>
+        </div>
+      </section>
+
       <section id="oss-vs-cloud" class="band">
         <div class="wrap">
           <h2>What you pay for vs. open-source Lion.</h2>

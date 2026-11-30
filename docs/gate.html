@@ -381,6 +381,72 @@ await stripe.refunds.create(toolCall); // decision.envelope stored for audit
         </div>
       </section>
 
+      <section id="compare" class="band">
+        <div class="wrap">
+          <h2>How Lion Gate compares.</h2>
+          <p class="lead">
+            Authorization engines lack formal proofs, prompt firewalls are probabilistic,
+            and AWS Bedrock Automated Reasoning is locked to Bedrock text checks.
+            Lion Gate unifies 7 ms deterministic policy enforcement with native SMT, SAT, and MILP proofs.
+          </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Pricing</th>
+                  <th>Enforcement Engine</th>
+                  <th>Pre-Deploy SMT / SAT / MILP Proofs</th>
+                  <th>Structured Recovery &amp; Receipts</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="winner">
+                  <td>Lion Gate</td>
+                  <td>$49 – $299 / mo<br />(MIT core)</td>
+                  <td>7.1 ms sandboxed Datalog + lambdas (cloud-agnostic HTTP/MCP)</td>
+                  <td>Native DPLL(T) SMT, CDCL SAT deadlocks &amp; MILP cap optimization</td>
+                  <td>Exact denial predicates + offline Ed25519 proof envelopes</td>
+                </tr>
+                <tr>
+                  <td>Cerbos</td>
+                  <td>~$933 / mo<br />(Cerbos Hub, 5k MAPs)</td>
+                  <td>Stateless YAML PDP for RBAC / ABAC &amp; MCP</td>
+                  <td>None — runtime evaluation &amp; unit tests only</td>
+                  <td>Allow/deny + server audit logs (no offline proof kernel)</td>
+                </tr>
+                <tr>
+                  <td>Permit.io / OPA</td>
+                  <td>Free (1k MAU) →<br />Custom Enterprise</td>
+                  <td>Rego / Cedar 4-perimeter auth &amp; MCP gateway</td>
+                  <td>OPA/Rego lacks native SMT/SAT/MILP optimization</td>
+                  <td>Boolean allow/deny; custom Rego needed for reason trees</td>
+                </tr>
+                <tr>
+                  <td>AWS Bedrock Auto. Reasoning</td>
+                  <td>~$0.17 / 1k text units<br />per policy</td>
+                  <td>Formal logic over LLM text outputs (Bedrock-locked)</td>
+                  <td>Validates prose rules; no tool-call DB state or MILP caps</td>
+                  <td>Bedrock API feedback only; no portable Ed25519 receipts</td>
+                </tr>
+                <tr>
+                  <td>Lakera (Check Point) / Invariant (Snyk)</td>
+                  <td>Free (10k req) →<br />Custom Enterprise</td>
+                  <td>ML prompt-injection &amp; semantic tool-poisoning classifiers</td>
+                  <td>Probabilistic scoring — cannot mathematically prove invariants</td>
+                  <td>Risk scores &amp; SIEM alerts (no formal counterexamples)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="compare-note">
+            <strong>Honest trade-off:</strong> If you need fuzzy natural-language jailbreak or toxicity scanning on raw user prompts, pair Lion Gate with a classifier like Lakera. Lion Gate owns the hard deterministic layer — proving and enforcing financial, IAM, deploy, and compliance rules on the tool call itself.
+          </p>
+        </div>
+      </section>
+
       <section id="oss-vs-cloud" class="band">
         <div class="wrap">
           <h2>What you pay for vs. open-source Lion.</h2>

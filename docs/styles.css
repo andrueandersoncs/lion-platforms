@@ -769,6 +769,38 @@ tr.winner td {
   color: var(--ink);
 }
 
+.compare-table th,
+.compare-table td {
+  padding: 15px 16px 15px 0;
+  vertical-align: top;
+}
+
+.compare-table tr.winner td {
+  background: rgba(11, 28, 22, 0.06);
+  padding-left: 10px;
+}
+
+.compare-table tr.winner td:first-child {
+  border-left: 3px solid var(--brass);
+}
+
+.compare-note {
+  margin-top: 24px;
+  padding: 18px 22px;
+  border-radius: 10px;
+  background: var(--linen-card);
+  border: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 78ch;
+}
+
+.compare-note strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
 /* Pricing Columns */
 .pricing-grid {
   display: grid;
